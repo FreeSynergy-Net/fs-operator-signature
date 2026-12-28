@@ -1,0 +1,7 @@
+# .fs/ci-patch.toml of fs-operator-signature: crates not in the index yet, by the pushed sha of an org branch (read only on unreviewed/* branches; never on a landing head).
+[registries.freesynergy]
+index = "https://github.com/FreeSynergy-Net/fs-crates"
+
+[patch.freesynergy]
+# fs-format-tuf: head of its unreviewed/first (the files half of the old fs-signing-tuf)
+fs-format-tuf = { git = "https://github.com/FreeSynergy-Net/fs-format-tuf", rev = "d584d79968a8436a3572f4c349e0a066f309e73a" }
