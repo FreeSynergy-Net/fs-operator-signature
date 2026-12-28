@@ -17,8 +17,8 @@ use sha2::{Digest as _, Sha256};
 use tough::schema::{RoleType, Root, Signed};
 
 use crate::chain::{Chain, failed, load};
-use fs_format_tuf::gather;
 use crate::state::{TufRecord, TufState};
+use fs_format_tuf::gather;
 
 /// The key of this object in the registry of trust objects.
 const KEY: &str = "tuf";

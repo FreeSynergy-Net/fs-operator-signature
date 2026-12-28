@@ -4,10 +4,10 @@ mod support;
 use support::rig::{Rig, Shared, scratch_dir};
 use support::{Delivery, Keys, Setup, now, repo, root_file};
 
-use fs_kernel_catalogs::{Memory, TrustRefusal};
 use fs_format_tuf::limits::{
     MAX_QUESTIONS, MAX_ROOT_STEPS, MAX_TARGETS_BYTES, MAX_TIMESTAMP_BYTES,
 };
+use fs_kernel_catalogs::{Memory, TrustRefusal};
 use fs_operator_signature_tuf::{Tuf, TufState};
 
 const CATALOG: &[u8] = b"<catalog serial='1'/>";
