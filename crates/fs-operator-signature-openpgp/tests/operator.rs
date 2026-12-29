@@ -163,3 +163,15 @@ fn an_oversize_claim_is_refused_before_anything_is_parsed() {
         );
     }
 }
+
+#[test]
+fn a_time_that_does_not_fit_the_clock_is_bad_time_not_a_panic() {
+    let k = key("signer");
+    let mut c = claim(&public(&k), Some(sign(&k, DATA, &[])), None);
+    for at in [u64::MAX, u64::MAX / 2, i64::MAX as u64 + 1] {
+        c.at = at;
+        let answer = std::panic::catch_unwind(|| OpenPgpSignature.decide(&c.clone()))
+            .expect("decide must not panic");
+        assert!(matches!(answer, Outcome::No(_)), "{at}");
+    }
+}

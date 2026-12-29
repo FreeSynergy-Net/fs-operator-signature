@@ -1,6 +1,6 @@
 //! Pattern: Specification – key and subkey were valid at the time of SIGNING (rule 4, key side).
 //!
-//! Judged at the signature's creation time `t`, not at `now`: an expired built-in key must not brick a self-update
+//! Judged at the signature's creation time `t`, not at `now`: an expired key must not brick a self-update
 //! of something signed while the key was valid; a leaked key is handled by revocation and catalog freshness.
 
 use ::pgp::packet::Signature;

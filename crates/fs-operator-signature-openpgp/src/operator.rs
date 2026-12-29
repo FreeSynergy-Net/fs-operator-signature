@@ -136,11 +136,11 @@ impl Operator for OpenPgpSignature {
         let Ok(verifier) = PgpVerifier::from_armored(&keys) else {
             return no(Code::KeyUnknown);
         };
-        match verifier.verify_at(
-            &claim.data,
-            Some(signature),
-            UNIX_EPOCH + Duration::from_secs(claim.at),
-        ) {
+        // a time that does not fit the clock type is a bad time, never a panic (the claim is the caller's input)
+        let Some(at) = UNIX_EPOCH.checked_add(Duration::from_secs(claim.at)) else {
+            return no(Code::BadTime);
+        };
+        match verifier.verify_at(&claim.data, Some(signature), at) {
             SignatureOutcome::Valid { fingerprint } => {
                 if purpose_ok(signature, claim.purpose.as_deref()) {
                     Outcome::Yes(Fingerprint(fingerprint))

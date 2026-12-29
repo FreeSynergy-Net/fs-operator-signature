@@ -69,8 +69,7 @@ impl SignaturePolicy {
         }
     }
 
-    /// Additionally trusts `fingerprint` (a test key of a local source, chosen explicitly by the person);
-    /// the built-in key stays trusted.
+    /// Additionally trusts `fingerprint` (chosen explicitly by the caller; nothing is trusted by default).
     #[must_use]
     pub fn also_trusting(mut self, fingerprint: &str) -> Self {
         self.trusted.push(fingerprint.to_owned());
