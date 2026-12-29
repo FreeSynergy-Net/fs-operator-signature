@@ -1,9 +1,6 @@
-//! Pattern: Strategy (`SignatureVerifier`) plus Specification (`SignaturePolicy`) – the check is swappable, the trust rule is a small predicate.
+//! Pattern: Specification (`SignaturePolicy`) – the trust rule is a small predicate over the outcome of a check. Nothing is trusted by default.
 //!
 //! Without a valid signature from a trusted key the policy is not satisfied.
-
-/// Fingerprint of the built-in `OpenPGP` key (ADR 0051).
-pub const TRUSTED_FINGERPRINT: &str = "16A4A3EE563AEF51FCF0C55DED7B57C4A1904342";
 
 /// Why a signature is refused although the data and the key may be fine.
 ///
@@ -57,25 +54,10 @@ pub enum SignatureOutcome {
     },
 }
 
-/// Pattern: Strategy – checks bytes against a detached signature; the `OpenPGP` library sits behind it.
-pub trait SignatureVerifier: Sync {
-    /// Verifies `data` against `signature`; `None` means no signature was delivered.
-    /// Time-dependent rules use the system clock; see `PgpVerifier::verify_at` to give the time.
-    fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome;
-}
-
 /// The rule "only the trusted key counts".
 #[derive(Debug, Clone)]
 pub struct SignaturePolicy {
     trusted: Vec<String>,
-}
-
-impl Default for SignaturePolicy {
-    fn default() -> Self {
-        Self {
-            trusted: vec![TRUSTED_FINGERPRINT.to_owned()],
-        }
-    }
 }
 
 impl SignaturePolicy {
@@ -113,11 +95,10 @@ mod tests {
     }
 
     #[test]
-    fn policy_trusts_only_the_built_in_key_and_what_is_added() {
-        let p = SignaturePolicy::default();
-        assert!(p.is_satisfied_by(&valid(TRUSTED_FINGERPRINT)));
-        assert!(p.is_satisfied_by(&valid(&TRUSTED_FINGERPRINT.to_lowercase())));
-        assert!(!p.is_satisfied_by(&valid("AAAA")));
+    fn a_policy_trusts_only_what_it_names() {
+        let p = SignaturePolicy::with_fingerprint("AAAA");
+        assert!(p.is_satisfied_by(&valid("aaaa")));
+        assert!(!p.is_satisfied_by(&valid("BBBB")));
         for o in [
             SignatureOutcome::Invalid,
             SignatureOutcome::Missing,
@@ -125,7 +106,7 @@ mod tests {
                 issuer: "AAAA".to_owned(),
             },
             SignatureOutcome::Refused {
-                fingerprint: Some(TRUSTED_FINGERPRINT.to_owned()),
+                fingerprint: Some("AAAA".to_owned()),
                 reason: Refusal::Revoked,
             },
         ] {
@@ -133,10 +114,7 @@ mod tests {
         }
         let p = p.also_trusting("BBBB");
         assert!(p.is_satisfied_by(&valid("bbbb")));
-        assert!(p.is_satisfied_by(&valid(TRUSTED_FINGERPRINT)));
+        assert!(p.is_satisfied_by(&valid("AAAA")));
         assert!(!p.is_satisfied_by(&valid("CCCC")));
-        let only = SignaturePolicy::with_fingerprint("DDDD");
-        assert!(only.is_satisfied_by(&valid("dddd")));
-        assert!(!only.is_satisfied_by(&valid(TRUSTED_FINGERPRINT)));
     }
 }

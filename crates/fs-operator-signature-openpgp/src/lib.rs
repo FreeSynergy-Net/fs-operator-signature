@@ -8,16 +8,14 @@
 #![deny(missing_docs)]
 
 mod check;
-mod keys;
 mod operator;
 mod purpose;
 #[cfg(feature = "testkeys")]
 pub mod testkeys;
 
-pub use check::{
-    KeyError, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy, SignatureVerifier,
-    TRUSTED_FINGERPRINT,
+pub use check::{KeyError, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy};
+pub use operator::{
+    Code, Fingerprint, MAX_ARMORED_KEY_BYTES, MAX_KEYS, MAX_SIGNATURE_BYTES, NAME,
+    OpenPgpSignature, SignatureClaim,
 };
-pub use keys::{MAX_SIGNATURE_BYTES, TrustedKeys};
-pub use operator::{Code, Fingerprint, NAME, OpenPgpSignature, SignatureClaim};
 pub use purpose::PURPOSE_NOTATION;

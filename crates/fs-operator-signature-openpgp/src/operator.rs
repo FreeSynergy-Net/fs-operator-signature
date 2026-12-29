@@ -11,6 +11,13 @@ use crate::purpose;
 /// The stable kind name of this operator (the kind key the catalogs already use for a detached OpenPGP signature).
 pub const NAME: &str = "openpgp-detached";
 
+/// The longest signature the operator reads (armored bytes); a longer one is refused before it is parsed.
+pub const MAX_SIGNATURE_BYTES: usize = 64 * 1024;
+/// The most keys a claim may carry.
+pub const MAX_KEYS: usize = 16;
+/// The longest armored key the operator reads (bytes).
+pub const MAX_ARMORED_KEY_BYTES: usize = 256 * 1024;
+
 /// The fingerprint of the PRIMARY key of the signer (upper-case hex), also when a subkey signed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fingerprint(pub String);
@@ -56,6 +63,8 @@ pub enum Code {
     BadTime,
     /// The signature names no purpose, several, or another one than asked.
     PurposeMismatch,
+    /// The claim is larger than the limits: a signature over [`MAX_SIGNATURE_BYTES`], more than [`MAX_KEYS`] keys, or a key over [`MAX_ARMORED_KEY_BYTES`].
+    ClaimTooLarge,
 }
 
 impl Code {
@@ -74,6 +83,7 @@ impl Code {
             Self::WrongSignatureType => "wrong-signature-type",
             Self::BadTime => "bad-time",
             Self::PurposeMismatch => "purpose-mismatch",
+            Self::ClaimTooLarge => "claim-too-large",
         }
     }
 
@@ -85,7 +95,7 @@ impl Code {
             Refusal::SignatureExpired => Self::SignatureExpired,
             Refusal::WeakAlgorithm => Self::WeakAlgorithm,
             Refusal::WrongSignatureType => Self::WrongSignatureType,
-            _ => Self::BadTime,
+            Refusal::BadTime => Self::BadTime,
         }
     }
 }
@@ -116,6 +126,12 @@ impl Operator for OpenPgpSignature {
         let Some(signature) = claim.signature.as_deref() else {
             return no(Code::SignatureMissing);
         };
+        let too_large = signature.len() > MAX_SIGNATURE_BYTES
+            || claim.keys.len() > MAX_KEYS
+            || claim.keys.iter().any(|k| k.len() > MAX_ARMORED_KEY_BYTES);
+        if too_large {
+            return no(Code::ClaimTooLarge);
+        }
         let keys: Vec<&str> = claim.keys.iter().map(String::as_str).collect();
         let Ok(verifier) = PgpVerifier::from_armored(&keys) else {
             return no(Code::KeyUnknown);
@@ -133,9 +149,9 @@ impl Operator for OpenPgpSignature {
                 }
             }
             SignatureOutcome::Missing => no(Code::SignatureMissing),
+            SignatureOutcome::Invalid => no(Code::SignatureInvalid),
             SignatureOutcome::UnknownKey { .. } => no(Code::KeyUnknown),
             SignatureOutcome::Refused { reason, .. } => no(Code::of_refusal(reason)),
-            _ => no(Code::SignatureInvalid),
         }
     }
 }

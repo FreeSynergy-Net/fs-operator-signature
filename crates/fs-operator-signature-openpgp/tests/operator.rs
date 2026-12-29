@@ -124,6 +124,7 @@ fn the_codes_are_the_closed_stable_set() {
         Code::WrongSignatureType,
         Code::BadTime,
         Code::PurposeMismatch,
+        Code::ClaimTooLarge,
     ];
     let texts: Vec<&str> = all.iter().map(|c| c.as_str()).collect();
     assert_eq!(
@@ -142,4 +143,23 @@ fn the_codes_are_the_closed_stable_set() {
             "purpose-mismatch"
         ]
     );
+}
+
+#[test]
+fn an_oversize_claim_is_refused_before_anything_is_parsed() {
+    use fs_operator_signature_openpgp::{MAX_ARMORED_KEY_BYTES, MAX_KEYS, MAX_SIGNATURE_BYTES};
+    let k = key("signer");
+    let fine = || claim(&public(&k), Some(sign(&k, DATA, &[])), None);
+    let mut long_signature = fine();
+    long_signature.signature = Some(vec![b'A'; MAX_SIGNATURE_BYTES + 1]);
+    let mut many_keys = fine();
+    many_keys.keys = vec![public(&k); MAX_KEYS + 1];
+    let mut long_key = fine();
+    long_key.keys = vec!["A".repeat(MAX_ARMORED_KEY_BYTES + 1)];
+    for c in [long_signature, many_keys, long_key] {
+        assert_eq!(
+            code(&OpenPgpSignature.decide(&c)),
+            Code::ClaimTooLarge.as_str()
+        );
+    }
 }

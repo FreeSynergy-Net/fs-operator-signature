@@ -1,4 +1,4 @@
-//! Pattern: Adapter – rPGP (crate `pgp`, unchanged) behind the trait `SignatureVerifier`; the acceptance rules are
+//! Pattern: Adapter – rPGP (crate `pgp`, unchanged) behind the check of a claim; the acceptance rules are
 //! a chain of rule objects (`crate::check::rules`, pattern Specification).
 //!
 //! Standard: `OpenPGP` detached signatures (RFC 9580, RFC 4880).
@@ -7,7 +7,7 @@ use std::fmt::Write;
 use std::io::Cursor;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::check::signature::{SignatureOutcome, SignatureVerifier};
+use crate::check::signature::SignatureOutcome;
 use ::pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey};
 use ::pgp::types::KeyDetails;
 
@@ -30,26 +30,7 @@ pub struct PgpVerifier {
     rules: RuleSet,
 }
 
-const BUILTIN_KEY: &str = include_str!("../../keys/release-signing-key.asc");
-
 impl PgpVerifier {
-    /// A verifier trusting only the built-in FreeSynergy release key.
-    ///
-    /// # Panics
-    /// Never in a correct build: the file is part of the crate and tested.
-    #[must_use]
-    pub fn builtin() -> Self {
-        Self::from_armored(&[BUILTIN_KEY]).expect("built-in release key is valid")
-    }
-
-    /// The built-in key plus one more armored public key (a test key of a local source, chosen by the person).
-    ///
-    /// # Errors
-    /// `Unreadable` or `Revoked` for the extra key.
-    pub fn builtin_and(extra: &str) -> Result<Self, KeyError> {
-        Self::from_armored(&[BUILTIN_KEY, extra])
-    }
-
     /// A verifier trusting the given armored public keys.
     ///
     /// # Errors
@@ -156,11 +137,5 @@ impl PgpVerifier {
             }
             _ => SignatureOutcome::Invalid,
         }
-    }
-}
-
-impl SignatureVerifier for PgpVerifier {
-    fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome {
-        self.verify_at(data, signature, SystemTime::now())
     }
 }

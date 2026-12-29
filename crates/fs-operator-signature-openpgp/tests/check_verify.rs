@@ -1,10 +1,20 @@
 //! Tests of the `OpenPGP` check with test keys made here; no real private key is used or stored.
 use std::fmt::Write;
+use std::time::SystemTime;
 
 use fs_operator_signature_openpgp::{KeyError, PgpVerifier};
-use fs_operator_signature_openpgp::{
-    SignatureOutcome, SignaturePolicy, SignatureVerifier, TRUSTED_FINGERPRINT,
-};
+use fs_operator_signature_openpgp::{SignatureOutcome, SignaturePolicy};
+/// The test clock: the crate itself reads none, so the tests bring theirs.
+trait VerifyNow {
+    fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome;
+}
+
+impl VerifyNow for PgpVerifier {
+    fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome {
+        self.verify_at(data, signature, SystemTime::now())
+    }
+}
+
 use pgp::composed::{
     ArmorOptions, DetachedSignature, KeyType, SecretKeyParamsBuilder, SignedSecretKey,
 };
@@ -86,7 +96,7 @@ fn changed_file_is_rejected() {
 
 #[test]
 fn missing_and_garbage_signatures_are_rejected() {
-    let v = PgpVerifier::builtin();
+    let v = PgpVerifier::from_armored(&[&armored_public(&test_key("garbage"))]).unwrap();
     assert_eq!(v.verify(b"x", None), SignatureOutcome::Missing);
     assert_eq!(
         v.verify(b"x", Some(b"not a signature")),
@@ -95,26 +105,10 @@ fn missing_and_garbage_signatures_are_rejected() {
 }
 
 #[test]
-fn builtin_key_has_the_documented_fingerprint() {
-    let armored = include_str!("../keys/release-signing-key.asc");
-    let v = PgpVerifier::from_armored(&[armored]).unwrap();
-    assert_eq!(v.fingerprints(), vec![TRUSTED_FINGERPRINT.to_owned()]);
-    assert_eq!(PgpVerifier::builtin().fingerprints(), v.fingerprints());
-}
-
-#[test]
 fn old_revoked_key_is_refused() {
-    let armored = include_str!("../keys/revoked-release-key-C40F0FBA.asc");
+    let armored = include_str!("fixtures/revoked-release-key-C40F0FBA.asc");
     assert_eq!(
         PgpVerifier::from_armored(&[armored]).unwrap_err(),
         KeyError::Revoked
     );
-}
-
-#[test]
-fn test_signature_is_not_valid_for_the_builtin_policy() {
-    let key = test_key("release");
-    let v = PgpVerifier::from_armored(&[&armored_public(&key)]).unwrap();
-    let outcome = v.verify(b"p", Some(&sign(&key, b"p")));
-    assert!(!SignaturePolicy::default().is_satisfied_by(&outcome));
 }

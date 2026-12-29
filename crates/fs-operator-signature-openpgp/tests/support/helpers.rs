@@ -4,7 +4,9 @@
 pub use std::fmt::Write;
 pub use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub use fs_operator_signature_openpgp::{KeyError, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy};
+pub use fs_operator_signature_openpgp::{
+    KeyError, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy,
+};
 pub use pgp::composed::{
     ArmorOptions, DetachedSignature, KeyType, SecretKeyParamsBuilder, SignedSecretKey,
     SubkeyParamsBuilder,

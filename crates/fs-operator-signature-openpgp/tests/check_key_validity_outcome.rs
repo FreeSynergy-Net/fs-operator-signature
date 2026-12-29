@@ -130,13 +130,16 @@ fn revocation_of_the_whole_key_by_itself_is_refused_as_revoked() {
     );
 }
 
+/// The fingerprint of the release key fixture (a test fixture, not a built-in trust).
+const RELEASE_FINGERPRINT: &str = "16A4A3EE563AEF51FCF0C55DED7B57C4A1904342";
+
 #[test]
-fn real_release_signature_passes_every_rule_with_the_built_in_key() {
+fn real_release_signature_passes_every_rule_with_the_release_key_given_as_a_fixture() {
     let data = include_bytes!("fixtures/release-sample.txt");
     let sig = include_bytes!("fixtures/release-sample.txt.asc");
-    let v = PgpVerifier::builtin();
+    let v = PgpVerifier::from_armored(&[include_str!("fixtures/release-signing-key.asc")]).unwrap();
     let valid = SignatureOutcome::Valid {
-        fingerprint: fs_operator_signature_openpgp::TRUSTED_FINGERPRINT.into(),
+        fingerprint: RELEASE_FINGERPRINT.into(),
     };
     // signed 2026-11-16 by the signing subkey; the subkey expires 2027-11-07
     assert_eq!(v.verify_at(data, Some(sig), at(NOW)), valid);
@@ -146,7 +149,7 @@ fn real_release_signature_passes_every_rule_with_the_built_in_key() {
     assert_eq!(
         v.verify_at(data, Some(sig), at(1_790_000_000)),
         SignatureOutcome::Refused {
-            fingerprint: Some(fs_operator_signature_openpgp::TRUSTED_FINGERPRINT.into()),
+            fingerprint: Some(RELEASE_FINGERPRINT.into()),
             reason: Refusal::BadTime
         }
     );
