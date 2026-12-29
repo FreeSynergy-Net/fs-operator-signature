@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-operator-signature-tuf"]
+members = ["crates/fs-operator-signature-tuf", "crates/fs-operator-signature-openpgp"]
 
 [workspace.package]
 version = "0.1.0"

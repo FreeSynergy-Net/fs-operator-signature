@@ -1,0 +1,32 @@
+[package]
+name = "fs-operator-signature-openpgp"
+description = "FreeSynergy: the OpenPGP signature operator (a claim of data, signature and keys in, the fingerprint of the signer or a coded no out) and the OpenPGP signature check behind it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# Generated throwaway keys for the tests of this crate and of its users. Never in a program build.
+testkeys = ["dep:rand"]
+
+[dependencies]
+# the operator base trait; until the registry holds it the CI patch table (.fs/ci-patch.toml) names its commit
+fs-core-operators = { version = "0.1", registry = "freesynergy" }
+# The OpenPGP packet reader of the signature check (src/check) and of the purpose notation (src/purpose.rs).
+pgp = { version = "0.21", default-features = false }
+rand = { version = "0.8", optional = true }
+
+[dev-dependencies]
+fs-operator-signature-openpgp = { path = ".", features = ["testkeys"] }
+tempfile = "3"
+# Expired and revoked test keys are made by hand in the tests; no real private key is used.
+pgp = { version = "0.21", default-features = false }
+rand = "0.8"
+
+[[test]]
+name = "operator"
+required-features = ["testkeys"]
