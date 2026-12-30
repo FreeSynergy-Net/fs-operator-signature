@@ -28,3 +28,19 @@ fs-operator-signature-sign = { path = ".", features = ["testkeys"] }
 fs-operator-signature-openpgp = { path = "../fs-operator-signature-openpgp", version = "0.1", registry = "freesynergy" }
 pgp = { version = "0.21", default-features = false }
 
+
+[[test]]
+name = "round_trip"
+required-features = ["testkeys"]
+
+[[test]]
+name = "key_use"
+required-features = ["testkeys"]
+
+[[test]]
+name = "claim"
+required-features = ["testkeys"]
+
+[[test]]
+name = "gpg_interop"
+required-features = ["testkeys"]
