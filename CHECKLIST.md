@@ -17,3 +17,6 @@
 - [ ] 30.12. `fs-operator-signature-sign`: v6 keys (RFC 9580, salted signatures; deterministic only with the salt as input) after the v4 head.
 - [ ] 30.12. `fs-operator-signature-sign`: rPGP keeps the dearmored text and the packet buffers of a secret key in plain heap memory while it parses (only its key packets wipe on drop); ask upstream for zeroizing parse buffers.
 - [ ] 30.12. The key validity reading (newest self-signature, binding, back signature, expiry) is written in both OpenPGP crates of this repository; one home for both.
+- [ ] 30.12. `fs-verify-detached`: the release tool and the installer call this command (or the operator directly) instead of `gpg --verify`; the key comes from the public-key record of the caller, never from a key ring.
+- [ ] 30.12. `fs-verify-detached`: shipped as a binary (its own release kind or a tool package) once a consumer needs it outside the workspace; today `publish = false`.
+- [ ] 30.12. `fs-verify-detached`: the data is read whole (up to 1 GiB) because the claim carries the bytes; a streaming claim (a digest or a reader) in the operator would bound the memory.
