@@ -1,0 +1,24 @@
+[package]
+name = "fs-verify-detached"
+description = "FreeSynergy: the command that verifies one detached OpenPGP signature of a file against one public key and one purpose, through the operator openpgp-detached"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "fs-verify-detached"
+path = "src/main.rs"
+
+[dependencies]
+# the operator base trait (decide, Outcome); until the registry holds it the CI patch table (.fs/ci-patch.toml) names its commit
+fs-core-operators = { version = "0.1", registry = "freesynergy" }
+# The verify operator `openpgp-detached`: every decision is its own; this command only reads the files and the clock.
+fs-operator-signature-openpgp = { path = "../fs-operator-signature-openpgp", version = "0.1", registry = "freesynergy" }
+
+[dev-dependencies]
+# The rows sign with the signing operator of this family (throwaway test keys) and run the built command.
+fs-operator-signature-sign = { path = "../fs-operator-signature-sign", version = "0.1", registry = "freesynergy", features = ["testkeys"] }
