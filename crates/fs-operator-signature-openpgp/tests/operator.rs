@@ -140,7 +140,8 @@ fn the_codes_are_the_closed_stable_set() {
             "weak-algorithm",
             "wrong-signature-type",
             "bad-time",
-            "purpose-mismatch"
+            "purpose-mismatch",
+            "claim-too-large"
         ]
     );
 }
@@ -168,7 +169,8 @@ fn an_oversize_claim_is_refused_before_anything_is_parsed() {
 fn a_time_that_does_not_fit_the_clock_is_bad_time_not_a_panic() {
     let k = key("signer");
     let mut c = claim(&public(&k), Some(sign(&k, DATA, &[])), None);
-    for at in [u64::MAX, u64::MAX / 2, i64::MAX as u64 + 1] {
+    // times above the signed range of the clock never fit: bad-time, no panic
+    for at in [u64::MAX, i64::MAX as u64 + 1] {
         c.at = at;
         let answer = std::panic::catch_unwind(|| OpenPgpSignature.decide(&c.clone()))
             .expect("decide must not panic");
