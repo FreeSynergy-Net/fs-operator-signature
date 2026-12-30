@@ -20,11 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@501942fa6d842ef5c25a7a05fb8c45afb8e627d4
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@243e1e5b36d87652f281a03631b9d32556c0f5c7
         with:
           cache-key: semver
       - name: semver fs-operator-signature-tuf
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@501942fa6d842ef5c25a7a05fb8c45afb8e627d4
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@243e1e5b36d87652f281a03631b9d32556c0f5c7
         with:
           package: fs-operator-signature-tuf
           version: "0.1.0"
