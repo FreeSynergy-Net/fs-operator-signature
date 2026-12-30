@@ -10,7 +10,8 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [features]
-# Generated throwaway keys for the tests of this crate and of its users. Never in a program build.
+# Generated throwaway keys for the tests of this crate and of its users: only [dev-dependencies] switch it on, never a program build.
+# A build without debug assertions (a release build) refuses it at compile time (`compile_error!` in src/lib.rs).
 testkeys = ["dep:rand"]
 
 [dependencies]

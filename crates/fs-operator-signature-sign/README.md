@@ -19,6 +19,6 @@ The vault calls this crate; no workflow holds a raw secret.
 
 ## Tests
 
-The throwaway test keys sit behind the feature `testkeys` (never in a program build). The interop row signs and runs `gpg --verify` with the public key; without `gpg` on PATH it prints SKIPPED with the reason. `gpg` is a test tool only.
+The throwaway test keys sit behind the feature `testkeys`: only `[dev-dependencies]` switch it on, and a build without debug assertions (a release build) refuses it at compile time. The interop row signs and runs `gpg --verify` with the public key; without `gpg` on PATH it prints SKIPPED with the reason. `gpg` is a test tool only.
 
 Licence: MIT OR Apache-2.0. Written with the help of an AI assistant (Claude).

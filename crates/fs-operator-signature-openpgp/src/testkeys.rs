@@ -1,5 +1,5 @@
 //! Pattern: Factory – test keys made here and thrown away; no real private key is used or stored.
-//! Only with the feature `testkeys`.
+//! Only with the feature `testkeys` (dev-dependencies only; a release build refuses it at compile time).
 #![allow(clippy::missing_panics_doc)] // test support: a failure to make a key ends the test
 
 use crate::purpose::PURPOSE_NOTATION;

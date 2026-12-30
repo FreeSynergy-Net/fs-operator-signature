@@ -10,6 +10,11 @@
 mod check;
 mod operator;
 mod purpose;
+#[cfg(all(feature = "testkeys", not(debug_assertions)))]
+compile_error!(
+    "the feature `testkeys` makes throwaway signing keys and is for test builds only: it is refused in a build without debug assertions (a release build)"
+);
+
 #[cfg(feature = "testkeys")]
 pub mod testkeys;
 
