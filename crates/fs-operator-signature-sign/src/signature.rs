@@ -1,4 +1,5 @@
-//! Pattern: Builder – the one detached signature this crate makes: a v4 binary-document signature, SHA-512, with the creation time,
+//! Pattern: Builder – the one detached signature this crate makes: a v4 signature of the claim's document type (binary or canonical
+//! text), SHA-512, with the creation time,
 //! the issuer fingerprint and the purpose notation in the HASHED area, the issuer key id in the unhashed area (older verifiers look there).
 //!
 //! # Guarantees
@@ -15,6 +16,8 @@ use pgp::types::{Password, SigningKey, Timestamp};
 pub(crate) struct Made<'a> {
     /// The signed bytes.
     pub data: &'a [u8],
+    /// The document type: `Binary` (the bytes as they are) or `Text` (rPGP hashes the bytes with CR LF line endings).
+    pub document: SignatureType,
     /// The creation time, unix seconds.
     pub at: u32,
     /// The notation name (`name@domain`).
@@ -32,11 +35,7 @@ pub(crate) fn detached(
     password: &Password,
     made: &Made<'_>,
 ) -> Result<String> {
-    let mut config = SignatureConfig::v4(
-        SignatureType::Binary,
-        signer.algorithm(),
-        HashAlgorithm::Sha512,
-    );
+    let mut config = SignatureConfig::v4(made.document, signer.algorithm(), HashAlgorithm::Sha512);
     config.hashed_subpackets = vec![
         Subpacket::regular(SubpacketData::SignatureCreationTime(Timestamp::from_secs(
             made.at,

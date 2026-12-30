@@ -44,3 +44,7 @@ required-features = ["testkeys"]
 [[test]]
 name = "gpg_interop"
 required-features = ["testkeys"]
+
+[[test]]
+name = "text_sign"
+required-features = ["testkeys"]

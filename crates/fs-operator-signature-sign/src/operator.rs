@@ -10,6 +10,7 @@
 //! 4. The purpose is written as a HASHED, NON-critical notation, so tools that do not know it (rpm, dnf, apt, gpg) still verify.
 
 use fs_core_operators::{Operator, Outcome};
+use pgp::packet::SignatureType;
 use pgp::types::Password;
 
 use crate::claim::{DetachedSignature, SignClaim};
@@ -17,6 +18,8 @@ use crate::{key, shape, signature};
 
 /// The stable kind name of this operator.
 pub const NAME: &str = "openpgp-detached-sign";
+/// The stable kind name of the text-signature operator [`OpenPgpSignText`].
+pub const TEXT_NAME: &str = "openpgp-text-sign";
 
 /// The longest armored secret key the operator reads (bytes); a longer one is refused before it is parsed.
 pub const MAX_SECRET_KEY_BYTES: usize = 256 * 1024;
@@ -97,7 +100,7 @@ fn admitted(claim: &SignClaim) -> Result<u32, Code> {
     u32::try_from(claim.at).map_err(|_| Code::BadTime)
 }
 
-fn signed(claim: &SignClaim) -> Result<DetachedSignature, Code> {
+fn signed(claim: &SignClaim, document: SignatureType) -> Result<DetachedSignature, Code> {
     let at = admitted(claim)?;
     let secret = key::read(claim.key.armored())?;
     let signer = key::signer_at(&secret, at)?;
@@ -107,6 +110,7 @@ fn signed(claim: &SignClaim) -> Result<DetachedSignature, Code> {
     }
     let made = signature::Made {
         data: &claim.data,
+        document,
         at,
         notation_name: &claim.notation_name,
         purpose: &claim.purpose,
@@ -133,9 +137,36 @@ impl Operator for OpenPgpSign {
     }
 
     fn decide(&self, claim: &SignClaim) -> Outcome<DetachedSignature> {
-        match signed(claim) {
+        match signed(claim, SignatureType::Binary) {
             Ok(signature) => Outcome::Yes(signature),
             Err(code) => Outcome::no(NAME, code.as_str()),
+        }
+    }
+}
+
+/// The OpenPGP signing operator for TEXT: the same claim, checks and packet as [`OpenPgpSign`], but a canonical-text signature
+/// (type 0x01): the data is hashed with CR LF line endings, as the cleartext signature framework needs it (apt's `InRelease`; `sqv`
+/// and Sequoia hash a cleartext message in text mode only for a text signature). The claim's data is the text; the CSF rules
+/// beyond line endings (dash-escaping, trailing whitespace) are the caller's.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct OpenPgpSignText;
+
+impl Operator for OpenPgpSignText {
+    type Input = SignClaim;
+    type Yes = DetachedSignature;
+
+    fn name(&self) -> &str {
+        TEXT_NAME
+    }
+
+    fn version(&self) -> u32 {
+        1
+    }
+
+    fn decide(&self, claim: &SignClaim) -> Outcome<DetachedSignature> {
+        match signed(claim, SignatureType::Text) {
+            Ok(signature) => Outcome::Yes(signature),
+            Err(code) => Outcome::no(TEXT_NAME, code.as_str()),
         }
     }
 }

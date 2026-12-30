@@ -1,7 +1,8 @@
 //! Pattern: Operator – the OpenPGP signing operator of FreeSynergy: [`OpenPgpSign`] takes a [`SignClaim`] (the bytes, the opaque
 //! [`SigningKey`], the purpose and the allowed purposes, the notation name, the time and the size bound) and answers with a
 //! [`DetachedSignature`] (armored) or a coded no ([`Code`]). The kind name is [`NAME`]; the counterpart that verifies is the operator
-//! `openpgp-detached` of the crate `fs-operator-signature-openpgp`.
+//! `openpgp-detached` of the crate `fs-operator-signature-openpgp`. [`OpenPgpSignText`] (kind [`TEXT_NAME`]) takes the same claim and
+//! makes a canonical-text signature (type 0x01) for the cleartext signature framework.
 //!
 //! # Guarantees
 //! 1. Pure and deterministic: no clock, no randomness, no file, no key ring, no `gpg` binary, no network; the same claim gives the same bytes.
@@ -25,5 +26,5 @@ pub mod testkeys;
 pub use claim::{DetachedSignature, SignClaim, SigningKey};
 pub use operator::{
     Code, MAX_NOTATION_NAME_BYTES, MAX_PURPOSE_BYTES, MAX_PURPOSES, MAX_SECRET_KEY_BYTES, NAME,
-    OpenPgpSign,
+    OpenPgpSign, OpenPgpSignText, TEXT_NAME,
 };
