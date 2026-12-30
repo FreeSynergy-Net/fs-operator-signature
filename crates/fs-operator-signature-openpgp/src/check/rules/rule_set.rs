@@ -3,6 +3,7 @@
 use ::pgp::packet::Signature;
 
 use super::candidate::Candidate;
+use super::key_validity::KeyExpiry;
 use super::rule::{GateRule, KeyRule};
 use super::{algorithms, key_validity, revocation, signature_time, signature_type, signing_key};
 use crate::check::signature::Refusal;
@@ -16,16 +17,20 @@ pub(crate) struct RuleSet {
 
 impl RuleSet {
     /// The rules of the reviewer's decision (CHANGELOG 0.2.0), strictest information first.
-    pub fn standard() -> Self {
+    pub fn with(expiry: KeyExpiry) -> Self {
+        let mut keys: Vec<Box<dyn KeyRule + Send + Sync>> = vec![
+            Box::new(revocation::SubkeyNotRevoked),
+            Box::new(signing_key::MaySignData),
+            Box::new(algorithms::StrongAlgorithms),
+            Box::new(signature_time::SignatureTimeSane),
+            Box::new(key_validity::KeyValidAtSigning),
+        ];
+        if expiry == KeyExpiry::AtNow {
+            keys.push(Box::new(key_validity::KeyValidAtNow));
+        }
         Self {
             gates: vec![Box::new(signature_type::DataSignatureType)],
-            keys: vec![
-                Box::new(revocation::SubkeyNotRevoked),
-                Box::new(signing_key::MaySignData),
-                Box::new(algorithms::StrongAlgorithms),
-                Box::new(signature_time::SignatureTimeSane),
-                Box::new(key_validity::KeyValidAtSigning),
-            ],
+            keys,
         }
     }
 

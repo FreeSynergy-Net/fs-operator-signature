@@ -10,8 +10,24 @@ use super::{Candidate, KeyRule, newest_self_signature};
 use crate::check::signature::Refusal;
 use ::pgp::types::KeyDetails;
 
+/// How the expiry of the key is judged.
+///
+/// The caller names one, always: there is no default, so a new caller never gets the weaker rule by silence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeyExpiry {
+    /// At the signature's creation time: a key that expired LATER still verifies what it signed while valid (a self-update, a
+    /// published file that must stay verifiable). A leaked key is handled by revocation and catalog freshness.
+    AtSigning,
+    /// Also at the caller's `now`: a key (primary and signing subkey) that is expired now is refused although the signature was made
+    /// while it was valid. For an install that runs the package's code with the person's rights.
+    AtNow,
+}
+
 /// Refuses a signature made before the key existed or after the key (or its primary) expired.
 pub(super) struct KeyValidAtSigning;
+
+/// Refuses a key (and its signing subkey) that is expired at the caller's `now` (only with [`KeyExpiry::AtNow`]).
+pub(super) struct KeyValidAtNow;
 
 /// `Ok` when a key created at `created` with the expiry of `binding` is valid at `t`.
 fn valid_at(created: u64, binding: Option<&Signature>, t: u64) -> Result<(), Refusal> {
@@ -37,6 +53,20 @@ impl KeyRule for KeyValidAtSigning {
         )?;
         if c.sub.is_some() {
             valid_at(component_created(c), c.binding(), t)?;
+        }
+        Ok(())
+    }
+}
+
+impl KeyRule for KeyValidAtNow {
+    fn check(&self, c: &Candidate<'_>) -> Result<(), Refusal> {
+        valid_at(
+            created_secs(c.primary.created_at()),
+            newest_self_signature(c.primary),
+            c.now,
+        )?;
+        if c.sub.is_some() {
+            valid_at(component_created(c), c.binding(), c.now)?;
         }
         Ok(())
     }

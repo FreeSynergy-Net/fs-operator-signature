@@ -18,7 +18,7 @@ compile_error!(
 #[cfg(feature = "testkeys")]
 pub mod testkeys;
 
-pub use check::{KeyError, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy};
+pub use check::{KeyError, KeyExpiry, PgpVerifier, Refusal, SignatureOutcome, SignaturePolicy};
 pub use operator::{
     Code, Fingerprint, MAX_ARMORED_KEY_BYTES, MAX_KEYS, MAX_SIGNATURE_BYTES, NAME,
     OpenPgpSignature, SignatureClaim,

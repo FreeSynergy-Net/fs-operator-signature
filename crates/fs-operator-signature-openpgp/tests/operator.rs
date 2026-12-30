@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs_core_operators::{Operator, Outcome};
 use fs_operator_signature_openpgp::testkeys::{key, public, sign};
-use fs_operator_signature_openpgp::{Code, NAME, OpenPgpSignature, SignatureClaim};
+use fs_operator_signature_openpgp::{Code, KeyExpiry, NAME, OpenPgpSignature, SignatureClaim};
 
 const DATA: &[u8] = b"the bytes of a package";
 
@@ -22,6 +22,7 @@ fn claim(key_text: &str, signature: Option<Vec<u8>>, purpose: Option<&str>) -> S
         keys: vec![key_text.to_owned()],
         at: now(),
         purpose: purpose.map(str::to_owned),
+        key_expiry: KeyExpiry::AtSigning,
     }
 }
 

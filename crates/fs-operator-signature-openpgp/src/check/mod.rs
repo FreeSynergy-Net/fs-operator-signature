@@ -8,4 +8,5 @@ mod rules;
 pub mod signature;
 
 pub use pgp::{KeyError, PgpVerifier};
+pub use rules::KeyExpiry;
 pub use signature::{Refusal, SignatureOutcome, SignaturePolicy};

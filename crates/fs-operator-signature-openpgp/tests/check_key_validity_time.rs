@@ -121,3 +121,34 @@ fn rule4_signature_without_creation_time_is_refused() {
         refused(&key, Refusal::BadTime)
     );
 }
+
+/// A key that expired AFTER it signed: `AtSigning` counts the signature, `AtNow` refuses it (an install judges the key at its own time).
+#[test]
+fn key_expiry_at_now_refuses_what_at_signing_accepts() {
+    use fs_operator_signature_openpgp::KeyExpiry;
+    let mut key = key_with_subkey(NOW - 10 * DAY);
+    rebind(
+        &mut key,
+        &sign_flag(),
+        Some(DAY),
+        true,
+        HashAlgorithm::Sha512,
+        NOW - 10 * DAY,
+    );
+    let data = sign_binary(sub_signer(&key), NOW - 10 * DAY + 3600, b"p");
+    let signing = loaded(&key).unwrap().with_key_expiry(KeyExpiry::AtSigning);
+    let valid = SignatureOutcome::Valid {
+        fingerprint: hex_fp(&key),
+    };
+    assert_eq!(signing.verify_at(b"p", Some(&data), at(NOW)), valid);
+    let now = loaded(&key).unwrap().with_key_expiry(KeyExpiry::AtNow);
+    assert_eq!(
+        now.verify_at(b"p", Some(&data), at(NOW)),
+        refused(&key, Refusal::KeyExpired)
+    );
+    // inside the key's lifetime both agree
+    assert_eq!(
+        now.verify_at(b"p", Some(&data), at(NOW - 10 * DAY + 7200)),
+        valid
+    );
+}

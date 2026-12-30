@@ -16,6 +16,7 @@ mod signature_type;
 mod signing_key;
 
 pub(crate) use candidate::Candidate;
+pub use key_validity::KeyExpiry;
 pub(crate) use rule::{GateRule, KeyRule};
 pub(crate) use rule_set::RuleSet;
 pub(crate) use self_signatures::newest_self_signature;

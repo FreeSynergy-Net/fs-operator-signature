@@ -5,7 +5,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use fs_core_operators::{Operator, Outcome};
 
-use crate::check::{PgpVerifier, Refusal, SignatureOutcome};
+use crate::check::{KeyExpiry, PgpVerifier, Refusal, SignatureOutcome};
 use crate::purpose;
 
 /// The stable kind name of this operator (the kind key the catalogs already use for a detached OpenPGP signature).
@@ -23,7 +23,7 @@ pub const MAX_ARMORED_KEY_BYTES: usize = 256 * 1024;
 pub struct Fingerprint(pub String);
 
 /// What is asked: is `signature` a good signature of `data` by one of `keys`, at the time `at`, for `purpose`? Owned, no lifetimes.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct SignatureClaim {
     /// The signed bytes.
     pub data: Vec<u8>,
@@ -35,6 +35,8 @@ pub struct SignatureClaim {
     pub at: u64,
     /// The purpose the signature must name (the hashed notation); `None` = not asked.
     pub purpose: Option<String>,
+    /// How the expiry of the keys is judged. No default: every caller names it (an install names `AtNow`).
+    pub key_expiry: KeyExpiry,
 }
 
 /// Why the answer is no: a closed set, the strings are stable.
@@ -136,6 +138,7 @@ impl Operator for OpenPgpSignature {
         let Ok(verifier) = PgpVerifier::from_armored(&keys) else {
             return no(Code::KeyUnknown);
         };
+        let verifier = verifier.with_key_expiry(claim.key_expiry);
         // a time that does not fit the clock type is a bad time, never a panic (the claim is the caller's input)
         let Some(at) = UNIX_EPOCH.checked_add(Duration::from_secs(claim.at)) else {
             return no(Code::BadTime);

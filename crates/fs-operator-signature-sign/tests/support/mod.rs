@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs_core_operators::{Operator, Outcome};
-use fs_operator_signature_openpgp::{Fingerprint, OpenPgpSignature, SignatureClaim};
+use fs_operator_signature_openpgp::{Fingerprint, KeyExpiry, OpenPgpSignature, SignatureClaim};
 use fs_operator_signature_sign::testkeys::{PURPOSE_NOTATION, SignedSecretKey, public, secret};
 use fs_operator_signature_sign::{DetachedSignature, NAME, OpenPgpSign, SignClaim, SigningKey};
 
@@ -70,5 +70,6 @@ pub fn verified(
         keys: vec![public(key)],
         at: u64::from(*NOW),
         purpose: Some(purpose.to_owned()),
+        key_expiry: KeyExpiry::AtSigning,
     })
 }

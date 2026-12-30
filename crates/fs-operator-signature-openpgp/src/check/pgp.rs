@@ -12,7 +12,7 @@ use ::pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey};
 use ::pgp::types::KeyDetails;
 
 use crate::check::components::{components, named_issuer, names_a_key_of, verifies};
-use crate::check::rules::{Candidate, RuleSet};
+use crate::check::rules::{Candidate, KeyExpiry, RuleSet};
 
 /// Why a key could not be trusted.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,8 +50,16 @@ impl PgpVerifier {
         }
         Ok(Self {
             keys: parsed,
-            rules: RuleSet::standard(),
+            rules: RuleSet::with(KeyExpiry::AtSigning),
         })
+    }
+
+    /// The same verifier with the expiry of the keys judged as `expiry` says (the verifier made by [`Self::from_armored`] judges
+    /// at the signature's creation time, [`KeyExpiry::AtSigning`]).
+    #[must_use]
+    pub fn with_key_expiry(mut self, expiry: KeyExpiry) -> Self {
+        self.rules = RuleSet::with(expiry);
+        self
     }
 
     /// Fingerprints of the trusted keys, upper-case hex.

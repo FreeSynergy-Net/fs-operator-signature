@@ -17,7 +17,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs_core_operators::{Operator, Outcome};
 use fs_operator_signature_openpgp::{
-    Code, MAX_ARMORED_KEY_BYTES, MAX_SIGNATURE_BYTES, OpenPgpSignature, SignatureClaim,
+    Code, KeyExpiry, MAX_ARMORED_KEY_BYTES, MAX_SIGNATURE_BYTES, OpenPgpSignature, SignatureClaim,
 };
 
 /// The largest data file this command verifies, in bytes; a larger one is refused as `claim-too-large`.
@@ -79,6 +79,8 @@ fn run(arguments: &[String]) -> Result<String, Stop> {
         keys: vec![key],
         at: now()?,
         purpose: Some(purpose.clone()),
+        // a published file stays verifiable after the later expiry of its key (the install judges the key at its own `now`)
+        key_expiry: KeyExpiry::AtSigning,
     };
     match OpenPgpSignature.decide(&claim) {
         Outcome::Yes(fingerprint) => Ok(format!(
