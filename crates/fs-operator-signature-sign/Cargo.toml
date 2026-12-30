@@ -1,0 +1,30 @@
+[package]
+name = "fs-operator-signature-sign"
+description = "FreeSynergy: the OpenPGP signing operator (a claim of data, secret key, purpose and time in, an armored detached signature with the purpose notation out, or a coded no)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# Generated throwaway keys for the tests of this crate and of its users. Never in a program build.
+testkeys = ["dep:rand"]
+
+[dependencies]
+# the operator base trait; until the registry holds it the CI patch table (.fs/ci-patch.toml) names its commit
+fs-core-operators = { version = "0.1", registry = "freesynergy" }
+# The OpenPGP packets: the secret key is read and the detached signature is made with rPGP, unchanged.
+pgp = { version = "0.21", default-features = false }
+# The secret key text and the passphrase are wiped when the claim is dropped.
+zeroize = "1.8"
+rand = { version = "0.8", optional = true }
+
+[dev-dependencies]
+fs-operator-signature-sign = { path = ".", features = ["testkeys"] }
+# The round trip: every signature made here must pass the verify operator of this family (by path in the workspace, by version once published).
+fs-operator-signature-openpgp = { path = "../fs-operator-signature-openpgp", version = "0.1", registry = "freesynergy" }
+pgp = { version = "0.21", default-features = false }
+
