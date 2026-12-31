@@ -1,8 +1,7 @@
 # Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
 # (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
 # (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
-# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-operator-signature-tuf:
-# the first entry is 0.1.0). Runs on every tag, on every unreviewed/* push and by hand.
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for both crates: the first entry is 0.1.0). Runs on every tag, on every unreviewed/* push and by hand.
 name: semver
 on:
   push:
@@ -23,8 +22,13 @@ jobs:
       - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@243e1e5b36d87652f281a03631b9d32556c0f5c7
         with:
           cache-key: semver
-      - name: semver fs-operator-signature-tuf
+      - name: semver fs-operator-signature-openpgp
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@243e1e5b36d87652f281a03631b9d32556c0f5c7
         with:
-          package: fs-operator-signature-tuf
+          package: fs-operator-signature-openpgp
+          version: "0.1.0"
+      - name: semver fs-operator-signature-sign
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@243e1e5b36d87652f281a03631b9d32556c0f5c7
+        with:
+          package: fs-operator-signature-sign
           version: "0.1.0"

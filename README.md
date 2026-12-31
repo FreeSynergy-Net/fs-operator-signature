@@ -1,5 +1,7 @@
-# fs-operator-signature-tuf
+# fs-operator-signature
 
-The operator `tuf` of the signature family: `Tuf` (key `tuf`, `SourceTrust`) says whether a catalog file may be believed because a signed TUF chain (root steps, timestamp, snapshot, targets) lists exactly its bytes. The files are read by `fs-format-tuf` (it wraps `tough`, unchanged). It fetches nothing and stores nothing by itself: the rollback state sits behind `TufState` (an object of its own is a card).
+The operators of the signature family: `openpgp-detached` (crate `fs-operator-signature-openpgp`) says whether a detached OpenPGP signature over given bytes holds for a set of public keys; `openpgp-detached-sign` and `openpgp-text-sign` (crate `fs-operator-signature-sign`) make such signatures with a key the caller passes in; `fs-verify-detached` is the command that runs the verify operator over files. All of them are operators of the contract `fs-core-operators`.
+
+The TUF operator of the family (`tuf`, `SourceTrust`) is not in this repository: its contract still comes from frozen kernel crates, which the gates refuse.
 
 Licence: MIT OR Apache-2.0. Written with the help of an AI assistant (Claude).

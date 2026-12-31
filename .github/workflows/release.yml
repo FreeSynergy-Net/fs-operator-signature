@@ -1,4 +1,4 @@
-# Release of the library fs-operator-signature-tuf on a version tag (fs-release caller, pinned; library mode: no packages, Pre-release with the CHANGELOG section).
+# Release of the libraries fs-operator-signature-openpgp and fs-operator-signature-sign on a version tag (fs-verify-detached is a command, not published) (fs-release caller, pinned; library mode: no packages, Pre-release with the CHANGELOG section).
 name: release
 on:
   push: { tags: ["v*"] }
@@ -13,7 +13,8 @@ jobs:
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d31aa75d8cef5cf8a90b232835ea85e70825ac09
     with:
       kind: library
-      name: fs-operator-signature-tuf
+      name: fs-operator-signature
+      crates: fs-operator-signature-openpgp,fs-operator-signature-sign
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
