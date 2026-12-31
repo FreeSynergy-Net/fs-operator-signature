@@ -7,7 +7,7 @@
 - [ ] 29.12. `fs-operator-signature-openpgp`: the claim takes the signature and the keys as armored text; a thin adapter to the objects `fs-object-signature` and `fs-object-public-key` follows when the gates use them.
 - [ ] 29.12. `fs-operator-signature-openpgp`: the release key is DATA of the tool or the core (a public-key record the caller passes in the claim); the crate has none built in (the fixtures of the tests hold a copy).
 - [ ] 29.12. `fs-operator-signature-openpgp`: a code `key-set-unreadable` (today one unreadable key fails the whole set as `key-unknown`, closed on purpose).
-- [ ] 29.12. Land head of this repository: no `.fs/ci-patch.toml` (fs-core-operators and fs-format-tuf by commit), the lock made in CI on the sparse Repository index (never tracked), green at that sha: needs fs-core-operators and fs-format-tuf in the Repository first.
+- [x] 1.1.2027 Land head of this repository: no `.fs/ci-patch.toml` (fs-core-operators 0.1.0 and fs-format-tuf are in the Repository index), the lock TRACKED and made on the sparse Repository index (no git source in it), the windows caller; left: green CI at that sha (the frozen-dependency gate reads the tracked lock), two rows.
 - [ ] 29.12. `fs-operator-signature-openpgp`: the data is hashed once per key component; filter by the issuer the signature names first (a speed card).
 - [ ] 29.12. `fs-operator-signature-openpgp`: key expiry is judged at the creation time the signer wrote, so a leaked expired key can backdate a signature; bound it by the claim's `at` or by the key's revocation (a design card, security).
 - [ ] 30.12. `fs-operator-signature-sign`: key generation and rotation live in the vault (a new signing key, the old one revoked and kept as public data); this crate only signs.

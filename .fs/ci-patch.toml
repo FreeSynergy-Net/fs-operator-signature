@@ -1,9 +1,0 @@
-# .fs/ci-patch.toml of fs-operator-signature: crates not in the index yet, by the pushed sha of an org branch (read only on unreviewed/* branches; never on a landing head). The index line stays the string the CI patch step accepts today; the patch file never lands on main.
-[registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
-
-[patch.freesynergy]
-# fs-format-tuf: head of its unreviewed/first (the files half of the old fs-signing-tuf)
-fs-format-tuf = { git = "https://github.com/FreeSynergy-Net/fs-format-tuf", rev = "d584d79968a8436a3572f4c349e0a066f309e73a" }
-# fs-core-operators: main of its repository (the operator base trait)
-fs-core-operators = { git = "https://github.com/FreeSynergy-Net/fs-core-operators", rev = "dd1edc6e615dfc5f564d8ef93e1cdff3aa926b55" }
