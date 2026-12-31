@@ -2,6 +2,8 @@
 //! gpg shows the purpose notation). `gpg` is a TEST tool here only; the crate never calls it. Without `gpg` on PATH the row says
 //! SKIPPED with the reason, it never passes silently. The gpg home is a private folder below the target's temp folder.
 
+#![cfg(unix)]
+
 mod support;
 
 use std::fmt::Write;
