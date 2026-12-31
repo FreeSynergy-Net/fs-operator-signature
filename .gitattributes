@@ -1,0 +1,2 @@
+# signed fixtures are byte-exact: no line-ending conversion on any system (a Windows checkout would change the signed bytes)
+crates/*/tests/fixtures/* -text
